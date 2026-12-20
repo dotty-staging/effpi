@@ -19,7 +19,7 @@ private class MailboxImpl[A](c: AsyncInChannel[A]) extends Mailbox[A] {
 
   override def poll() = c.poll()
 
-  override def enqueue(i: (Map[ProcVar[_], (_) => Process],
+  override def enqueue(i: (Map[ProcVar[?], (?) => Process],
                            List[() => Process],
                            In[AsyncInChannel[Any], Any, Any => Process])) = c.enqueue(i)
 

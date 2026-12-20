@@ -281,7 +281,7 @@ package object dsl {
   def eval(p: Process): Try[Unit] = Try(eval(Map(), Nil, p))
 
   @annotation.tailrec
-  def eval(env: Map[ProcVar[_], (_) => Process], lp: List[() => Process],
+  def eval(env: Map[ProcVar[?], (?) => Process], lp: List[() => Process],
            p: Process): Unit = p match {
     case i: In[_,_,_] => {
       val v = i.channel.receive()(i.timeout)

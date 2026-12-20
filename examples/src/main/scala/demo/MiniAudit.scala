@@ -20,7 +20,7 @@ package object types {
 
   case class Audit[P <: Pay](payment: P)
 
-  type Payment[Auditor <: ActorRef[Audit[_]]] = (
+  type Payment[Auditor <: ActorRef[Audit[?]]] = (
     Forever[
       ReadDep[Pay, (p: Pay) =>
         SendTo[p.replyTo.type, Rejected]
@@ -49,7 +49,7 @@ package object implementation {
   //    something on `aud`, then it will also eventually produce an `Accepted`
   //    message (before using `aud` again)
   @verify(property = "reactive(mb_)(aud) && responsive(mb_)(aud) && output_eventually_followed(aud)(Accepted)(mb_)")
-  def payment(aud: ActorRef[Audit[_]]): Actor[Pay, Payment[aud.type]] = {
+  def payment(aud: ActorRef[Audit[?]]): Actor[Pay, Payment[aud.type]] = {
     forever {
       read { (pay: Pay) =>
         if (pay.amount > 42000) {
@@ -62,9 +62,9 @@ package object implementation {
     }
   }
 
-  def auditor: Actor[Audit[_], Process] = forever {
+  def auditor: Actor[Audit[?], Process] = forever {
     println(s"Auditor: waiting for notification...")
-    read { (audit: Audit[_]) =>
+    read { (audit: Audit[?]) =>
       println(s"Auditor: received notification for payment: ${audit.payment}")
       nil
     }
@@ -99,7 +99,7 @@ object Main {
     implicit val ps = effpi.system.ProcessSystemRunnerImproved()
 
     println("Running demo...")
-    val auditRef = Actor.spawn(Behavior[Audit[_], Process](auditor))
+    val auditRef = Actor.spawn(Behavior[Audit[?], Process](auditor))
     val paymentRef = Actor.spawn(Behavior[Pay, Process](payment(auditRef)))
 
     for (i <- 1 to 10) {

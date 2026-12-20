@@ -46,7 +46,7 @@ protected[system] class InputExecutor(ps: ProcessSystem, stepsLeft: Int = 10) ex
 
   @annotation.tailrec
   private def multiInEval(
-    proc: (Map[ProcVar[_], (_) => Process], List[() => Process], Process),
+    proc: (Map[ProcVar[?], (?) => Process], List[() => Process], Process),
     stepsLeft: Int
   ): Unit = {
     if (stepsLeft == 0) {

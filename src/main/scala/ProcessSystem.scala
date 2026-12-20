@@ -25,27 +25,27 @@ trait ProcessSystem {
     threads.foreach { t => t.join() }
   }
 
-  val runningQueue = new SchedulingQueue[(Map[ProcVar[_], (_) => Process], List[() => Process], Process)]
+  val runningQueue = new SchedulingQueue[(Map[ProcVar[?], (?) => Process], List[() => Process], Process)]
   final def scheduleProc = runningQueue.enqueue
   final def consumeProc() = runningQueue.dequeue()
 
-  val waitingQueue = new SchedulingQueue[InChannel[_]]
+  val waitingQueue = new SchedulingQueue[InChannel[?]]
   final def scheduleInCh = waitingQueue.enqueue
   final def consumeInCh() = waitingQueue.dequeue()
 
   //TODO: below are the functions to be used with a state machine for inchannels
-  final def smartEnqueue(inCh: InChannel[_]) = {
+  final def smartEnqueue(inCh: InChannel[?]) = {
     val old = inCh.schedulingStatus.getAndSet(ChannelStatus.scheduled)
     if (old == ChannelStatus.unscheduled) scheduleInCh(inCh)
   }
 
-  final def smartUnschedule(inCh: InChannel[_]) = {
+  final def smartUnschedule(inCh: InChannel[?]) = {
     val unscheduled = inCh.schedulingStatus.compareAndSet(
       ChannelStatus.running, ChannelStatus.unscheduled)
     if (!unscheduled) forceSchedule(inCh)
   }
 
-  final def forceSchedule(inCh: InChannel[_]) = {
+  final def forceSchedule(inCh: InChannel[?]) = {
     inCh.schedulingStatus.set(ChannelStatus.scheduled)
     scheduleInCh(inCh)
   }
