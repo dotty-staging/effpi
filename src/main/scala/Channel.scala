@@ -99,8 +99,8 @@ trait AsyncInChannel[+A] extends InChannel[A] {
   override val in: AsyncInChannel[A] = this
   def poll(): Option[A]
   val schedulingStatus: AtomicInteger = new AtomicInteger(ChannelStatus.unscheduled)
-  def enqueue(i: (Map[ProcVar[_], (_) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])): Unit
-  def dequeue(): Option[(Map[ProcVar[_], (_) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])]
+  def enqueue(i: (Map[ProcVar[?], (?) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])): Unit
+  def dequeue(): Option[(Map[ProcVar[?], (?) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])]
   protected[effpi] override val async = this
 }
 
@@ -112,7 +112,7 @@ trait AsyncOutChannel[-A] extends OutChannel[A] {
 
 trait QueueInChannel[+A](q: LTQueue[A]) extends AsyncInChannel[A] {
 
-  var pendingInProcesses = new LTQueue[(Map[ProcVar[_], (_) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])]()
+  var pendingInProcesses = new LTQueue[(Map[ProcVar[?], (?) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])]()
 
   override def receive()(implicit timeout: Duration) = {
     if (!timeout.isFinite) {
@@ -131,7 +131,7 @@ trait QueueInChannel[+A](q: LTQueue[A]) extends AsyncInChannel[A] {
     case head => Some(head)
   }
 
-  override def enqueue(i: (Map[ProcVar[_], (_) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])): Unit = pendingInProcesses.add(i)
+  override def enqueue(i: (Map[ProcVar[?], (?) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])): Unit = pendingInProcesses.add(i)
 
   override def dequeue() = pendingInProcesses.poll() match {
     case null => None
@@ -190,7 +190,7 @@ abstract class AsyncPipe[A](override val in: AsyncInChannel[A],
   // Members declared in AsyncInChannel
   override def receive()(implicit timeout: Duration) = in.receive()(timeout)
   override def dequeue() = in.dequeue()
-  override def enqueue(i: (Map[ProcVar[_], (_) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])) = in.enqueue(i)
+  override def enqueue(i: (Map[ProcVar[?], (?) => Process], List[() => Process], In[AsyncInChannel[Any], Any, Any => Process])) = in.enqueue(i)
   override def poll() = in.poll()
 
   // Members declared in AsyncOutChannel
